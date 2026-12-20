@@ -48,8 +48,8 @@ export function ActivityCard({ a }: { a: PublicActivity }) {
       </div>
       <div className="stub-perf" aria-hidden />
       <div className="flex items-center justify-between gap-3 px-6 pb-6 pt-5">
-        <div>
-          <p className="font-display text-3xl font-semibold text-deep">{formatNaira(a.price_kobo)}</p>
+        <div className="min-w-0">
+          <p className="font-display text-2xl font-semibold text-deep">{formatNaira(a.price_kobo)}</p>
           <p className="text-xs text-muted">per person</p>
         </div>
         {!available ? (
@@ -59,10 +59,10 @@ export function ActivityCard({ a }: { a: PublicActivity }) {
             <ShoppingBag size={17} aria-hidden /> Add to cart
           </button>
         ) : (
-          <div className="flex items-center gap-1 rounded-full border border-plum/40 bg-lilac p-1" role="group" aria-label={`${a.name} quantity`}>
-            <button onClick={() => setQty(a.id, qty - 1)} className="grid h-10 w-10 place-items-center rounded-full bg-white text-deep hover:bg-blush" aria-label={`Remove one ${a.name} ticket`}><Minus size={16} /></button>
-            <span className="min-w-8 text-center text-lg font-bold text-deep" aria-live="polite">{qty}</span>
-            <button onClick={() => setQty(a.id, Math.min(max, qty + 1))} disabled={qty >= max} className="grid h-10 w-10 place-items-center rounded-full bg-plum text-white hover:bg-deep disabled:opacity-40" aria-label={`Add another ${a.name} ticket`}><Plus size={16} /></button>
+          <div className="flex items-center shrink-0 gap-0.5 rounded-full border border-plum/40 bg-lilac p-0.5" role="group" aria-label={`${a.name} quantity`}>
+            <button onClick={() => setQty(a.id, qty - 1)} className="grid h-8 w-8 place-items-center rounded-full bg-white text-deep hover:bg-blush" aria-label={`Remove one ${a.name} ticket`}><Minus size={14} /></button>
+            <span className="min-w-6 text-center text-base font-bold text-deep" aria-live="polite">{qty}</span>
+            <button onClick={() => setQty(a.id, Math.min(max, qty + 1))} disabled={qty >= max} className="grid h-8 w-8 place-items-center rounded-full bg-plum text-white hover:bg-deep disabled:opacity-40" aria-label={`Add another ${a.name} ticket`}><Plus size={14} /></button>
           </div>
         )}
       </div>
