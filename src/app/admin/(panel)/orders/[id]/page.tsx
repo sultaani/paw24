@@ -45,7 +45,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <Link href="/admin/orders" className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-deep"><ArrowLeft size={16} aria-hidden /> All orders</Link>
       <PageHeader title={o.reference} sub={`Placed ${formatDateTime(o.created_at)}${o.source === "admin" ? " · walk-in order" : ""}`} actions={<StatusBadge status={o.status} />} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Card title="Purchaser">
             <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
@@ -69,14 +69,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
           <Card title="Attendees and tickets" sub={`${o.tickets.length} ticket${o.tickets.length === 1 ? "" : "s"} for ${o.attendees.length} attendee${o.attendees.length === 1 ? "" : "s"}`}>
             <div className="-mx-2 overflow-x-auto">
-              <table className="w-full min-w-[640px]">
-                <thead><tr className="border-b border-line"><th className={th}>Attendee</th><th className={th}>Activity</th><th className={th}>Ticket</th><th className={th}>Price</th><th className={th}>Status</th><th className={th}></th></tr></thead>
-                <tbody>
+              <table className="block w-full md:table md:min-w-[640px]">
+                <thead className="hidden md:table-header-group"><tr className="border-b border-line"><th className={th}>Attendee</th><th className={th}>Activity</th><th className={th}>Ticket</th><th className={th}>Price</th><th className={th}>Status</th><th className={th}></th></tr></thead>
+                <tbody className="block md:table-row-group">
                   {o.tickets.map((t, i) => {
                     const first = i === 0 || o.tickets[i - 1].attendee_id !== t.attendee_id;
                     return (
-                      <tr key={t.id} className="border-b border-line/60 last:border-0">
-                        <td className={`${td} font-semibold`}>
+                      <tr key={t.id} className="block border-b border-line/60 py-3 last:border-0 md:table-row md:py-0">
+                        <td className={`${td} block font-semibold max-md:!px-2 max-md:!py-1 md:table-cell`}>
                           {first && (canEdit ? (
                             <ActionForm action={updateAttendeeAction} hideSubmit className="flex flex-wrap items-center gap-1.5">
                               <input type="hidden" name="attendeeId" value={t.attendee_id} />
@@ -85,11 +85,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                             </ActionForm>
                           ) : t.attendee_name)}
                         </td>
-                        <td className={td}>{t.activity_name}</td>
-                        <td className={`${td} whitespace-nowrap text-xs`}>{t.reference}{t.checked_in_at && <div className="text-muted">In {formatDateTime(t.checked_in_at)}</div>}</td>
-                        <td className={td}>{formatNaira(t.price_kobo)}</td>
-                        <td className={td}><StatusBadge status={t.status} /></td>
-                        <td className={`${td} space-y-1 text-right`}>
+                        <td className={`${td} block max-md:!px-2 max-md:!py-1 md:table-cell`}><span className="font-semibold md:font-normal">{t.activity_name}</span> <span className="text-muted md:hidden">· {formatNaira(t.price_kobo)}</span></td>
+                        <td className={`${td} block whitespace-nowrap text-xs max-md:!px-2 max-md:!py-1 md:table-cell`}>{t.reference}{t.checked_in_at && <div className="text-muted">In {formatDateTime(t.checked_in_at)}</div>}</td>
+                        <td className={`${td} hidden md:table-cell`}>{formatNaira(t.price_kobo)}</td>
+                        <td className={`${td} block max-md:!px-2 max-md:!py-1 md:table-cell`}><StatusBadge status={t.status} /></td>
+                        <td className={`${td} block space-y-1 text-right max-md:!px-2 max-md:!py-1 max-md:flex max-md:flex-wrap max-md:gap-2 max-md:space-y-0 max-md:text-left md:table-cell`}>
                           {["valid", "checked_in"].includes(t.status) && <a className="btn btn-ghost btn-sm" href={ticketPdfPath(t.uid)}><Download size={14} aria-hidden /> PDF</a>}
                           {canTickets && ["valid", "awaiting"].includes(t.status) && <ActionButton action={revokeTicketAction} fields={{ ticketId: t.id }} label="Revoke" confirm={`Revoke ${t.attendee_name}'s ${t.activity_name} ticket? It will be rejected at the gate.`} />}
                           {canTickets && t.status === "revoked" && <ActionButton action={restoreTicketAction} fields={{ ticketId: t.id }} label="Restore" />}

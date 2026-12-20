@@ -40,7 +40,7 @@ export default async function AttendeesPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader title="Attendees" sub={`${filtered.length} ticket${filtered.length === 1 ? "" : "s"} shown. One row per attendee and activity.`}
         actions={can(user, "reports.view") && <><a className="btn btn-ghost btn-sm" href={`/api/admin/export/attendees?${exp}`}><Download size={15} aria-hidden /> Export attendees</a><a className="btn btn-ghost btn-sm" href="/api/admin/export/checkin-list"><Download size={15} aria-hidden /> Gate list</a></>} />
-      <form className="panel mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]" role="search">
+      <form className="panel mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_auto]" role="search">
         <input name="q" defaultValue={term} className="input" placeholder="Name, ticket ID, order code" aria-label="Search attendees" />
         <select name="activity" defaultValue={activity ?? ""} className="input" aria-label="Activity"><option value="">Any activity</option>{acts.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         <select name="status" defaultValue={status} className="input" aria-label="Ticket status"><option value="">Any status</option><option value="awaiting">Awaiting activation</option><option value="valid">Valid</option><option value="checked_in">Checked in</option><option value="revoked">Revoked</option><option value="cancelled">Cancelled</option></select>

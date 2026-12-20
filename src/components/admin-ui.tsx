@@ -138,7 +138,7 @@ export function AdminNav({ items, user, footer, children }: { items: NavItem[]; 
     </nav>
   );
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="hidden border-r border-line bg-white p-4 lg:block">
         <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col">
           <p className="px-3 pb-4 font-display text-xl font-semibold text-deep">Pleasant Art World</p>

@@ -48,7 +48,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Link href="/admin/content#registration" className="font-semibold underline">Change</Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Stat label="Total orders" value={totalOrders} sub={`${st("cancelled").n} cancelled`} />
         <Stat label="Pending orders" value={st("pending").n} sub="Awaiting payment check" tone={st("pending").n ? "warn" : "default"} />
         <Stat label="Active orders" value={st("active").n} tone="good" />
@@ -59,7 +59,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Stat label="Checked in" value={`${checkins?.done ?? 0} / ${checkins?.total ?? 0}`} sub={`${tickets} tickets sold`} />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Card title="Tickets by activity">
           <div className="-mx-2 overflow-x-auto">
             <table className="w-full min-w-[520px]">

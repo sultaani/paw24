@@ -33,9 +33,9 @@ export function Field({ label, hint, children, className = "" }: { label: string
 export function Stat({ label, value, sub, tone = "default" }: { label: string; value: React.ReactNode; sub?: string; tone?: "default" | "good" | "warn" }) {
   const c = tone === "good" ? "text-[#14663a]" : tone === "warn" ? "text-burgundy" : "text-deep";
   return (
-    <div className="rounded-2xl border border-line bg-white p-5">
-      <p className="text-sm text-muted">{label}</p>
-      <p className={`mt-1 font-display text-3xl font-semibold ${c}`}>{value}</p>
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <p className="text-[13px] text-muted sm:text-sm">{label}</p>
+      <p className={`mt-1 font-display text-2xl sm:text-3xl font-semibold ${c}`}>{value}</p>
       {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
     </div>
   );

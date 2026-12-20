@@ -38,7 +38,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Orders" sub={`${total} order${total === 1 ? "" : "s"} match`} actions={can(user, "orders.create") && <Link href="/admin/orders/new" className="btn btn-primary btn-sm"><Plus size={16} aria-hidden /> Walk-in order</Link>} />
-      <form className="panel mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]" role="search">
+      <form className="panel mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto]" role="search">
         <input name="q" defaultValue={term} className="input" placeholder="Order code, name, phone or email" aria-label="Search orders" />
         <select name="status" defaultValue={status} className="input" aria-label="Status"><option value="">Any status</option><option value="pending">Pending</option><option value="active">Active</option><option value="cancelled">Cancelled</option></select>
         <select name="activity" defaultValue={activity ?? ""} className="input" aria-label="Activity"><option value="">Any activity</option>{acts.map((a: any) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
