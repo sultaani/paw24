@@ -46,6 +46,7 @@ export const orderInputSchema = z.object({
     .min(1, "Choose at least one ticket")
     .max(60, "An order can include up to 60 tickets"),
   idempotencyKey: z.string().trim().min(8).max(80).optional(),
+  newsletter: z.boolean().optional(),
 });
 export type OrderInput = z.infer<typeof orderInputSchema>;
 

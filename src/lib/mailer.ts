@@ -7,6 +7,7 @@ import { orderPdfPath, ticketPdfPath } from "./tickets";
 import { siteUrl } from "./crypto";
 import { buildTicketsPdf } from "./pdf";
 import { LOGO_PNG_B64 } from "./assets.generated";
+import { firstName, unsubUrl } from "./newsletter";
 
 type Attachment = { filename: string; content: Buffer | Uint8Array; contentType?: string; cid?: string };
 
@@ -239,6 +240,71 @@ export async function resendEmail(kind: string, orderId: number) {
     case "order_cancelled": return emailCancelled(orderId);
     case "organizer_receipt": return emailReceiptUploaded(orderId);
     default: return { ok: false, error: "This email type cannot be resent." };
+  }
+}
+
+// ---------------------------------------------------------------- newsletter
+export type NewsletterContent = { subject: string; preheader: string; body: string; image_url: string; button_label: string; button_url: string };
+
+function richText(raw: string, name: string): string {
+  const escaped = h(raw.replace(/\{first_name\}/g, firstName(name)).replace(/\{name\}/g, name || "there"));
+  return escaped
+    .split(/\n{2,}/)
+    .map((para) => para.trim())
+    .filter(Boolean)
+    .map((para) => {
+      const html = para
+        .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+        .replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" style="color:#702477;">${u}</a>`)
+        .replace(/\n/g, "<br>");
+      return p(html);
+    })
+    .join("");
+}
+
+export function newsletterHtml(n: NewsletterContent, sub: { id: number; name: string } | null, settings: Settings, ev: EventRow | null): string {
+  const base = siteUrl();
+  const abs = (u: string) => (u.startsWith("/") ? base + u : u);
+  const unsub = sub ? unsubUrl(sub.id) : `${base}/unsubscribe/preview`;
+  const inner =
+    (n.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${h(n.preheader)}</div>` : "") +
+    (n.image_url ? `<img src="${h(abs(n.image_url))}" alt="" width="532" style="display:block;width:100%;max-width:532px;height:auto;border-radius:12px;margin:0 0 16px;">` : "") +
+    richText(n.body, sub?.name ?? "Friend") +
+    (n.button_label && n.button_url ? btn(h(abs(n.button_url)), h(n.button_label)) : "") +
+    `<hr style="border:0;border-top:1px solid #EFE6F1;margin:22px 0 12px;">` +
+    `<p style="margin:0;font-size:12px;line-height:1.6;color:#706A72;">You are receiving this because you joined the ${h(settings.brand_name || "Pleasant Art World")} mailing list. <a href="${unsub}" style="color:#702477;">Unsubscribe</a> at any time.</p>`;
+  return layout(ev, settings, h(n.subject.replace(/\{first_name\}/g, firstName(sub?.name ?? "Friend")).replace(/\{name\}/g, sub?.name || "there")), inner);
+}
+
+export function openTransport() { return transport(); }
+
+/** Sends one newsletter email on an already-open transport. Does not write to email_log (one row per recipient lives in newsletter_recipients). */
+export async function sendNewsletterOn(
+  t: NonNullable<ReturnType<typeof transport>>,
+  n: NewsletterContent,
+  to: { id: number; email: string; name: string } | { id: 0; email: string; name: string },
+  settings: Settings,
+  ev: EventRow | null,
+  testPrefix = ""
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const fromName = process.env.MAIL_FROM_NAME || "Pleasant Art World";
+    const from = process.env.GMAIL_USER || "no-reply@localhost";
+    const sub = to.id ? { id: to.id, name: to.name } : null;
+    const link = to.id ? unsubUrl(to.id) : `${siteUrl()}/unsubscribe/preview`;
+    await t.sendMail({
+      from: `"${fromName}" <${from}>`,
+      to: to.email,
+      replyTo: settings.contact_email || from,
+      subject: testPrefix + n.subject.replace(/\{first_name\}/g, firstName(to.name)).replace(/\{name\}/g, to.name || "there"),
+      html: newsletterHtml(n, sub, settings, ev),
+      text: `${n.body.replace(/\{first_name\}/g, firstName(to.name)).replace(/\{name\}/g, to.name || "there")}${n.button_label && n.button_url ? `\n\n${n.button_label}: ${n.button_url}` : ""}\n\nUnsubscribe: ${link}`,
+      headers: to.id ? { "List-Unsubscribe": `<${link}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined,
+      attachments: [{ ...logoAttachment(), content: Buffer.from(logoAttachment().content) }],
+    });
+    return { ok: true };
+  } catch (e: any) {
+    return { ok: false, error: String(e?.message || e).slice(0, 300) };
   }
 }
 

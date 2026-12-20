@@ -1,4 +1,4 @@
-import { BarChart3, ClipboardList, FileText, History, LayoutDashboard, Mail, Palette, QrCode, Settings, ShieldCheck, Sparkles, UserRound, Users } from "lucide-react";
+import { BarChart3, ClipboardList, FileText, History, LayoutDashboard, Contact, Mail, Newspaper, Palette, QrCode, Settings, ShieldCheck, Sparkles, UserRound, Users } from "lucide-react";
 import { can, requirePage, ROLES } from "@/lib/auth";
 import { AdminNav, type NavItem } from "@/components/admin-ui";
 import { logoutAction } from "../actions";
@@ -18,6 +18,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: "/admin/activities", label: "Activities and tickets", icon: <Sparkles size={18} />, perm: "activities.manage" },
     { href: "/admin/content", label: "Website content", icon: <Palette size={18} />, perm: "content.manage" },
     { href: "/admin/reports", label: "Reports and exports", icon: <BarChart3 size={18} />, perm: "reports.view" },
+    { href: "/admin/subscribers", label: "Subscribers", icon: <Contact size={18} />, perm: "newsletter.manage" },
+    { href: "/admin/newsletters", label: "Newsletters", icon: <Newspaper size={18} />, perm: "newsletter.manage" },
     { href: "/admin/emails", label: "Email log", icon: <Mail size={18} />, perm: "tickets.manage" },
     { href: "/admin/settings", label: "Settings", icon: <Settings size={18} />, perm: "settings.manage" },
     { href: "/admin/users", label: "Admin users", icon: <ShieldCheck size={18} />, perm: "users.manage" },

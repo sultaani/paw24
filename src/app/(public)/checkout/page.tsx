@@ -24,6 +24,7 @@ export default function CheckoutPage() {
   const [loadErr, setLoadErr] = useState(false);
 
   const [purchaser, setPurchaser] = useState({ name: "", email: "", phone: "" });
+  const [newsletter, setNewsletter] = useState(false);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [assign, setAssign] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -97,6 +98,7 @@ export default function CheckoutPage() {
       purchaser: { name: purchaser.name.trim(), email: purchaser.email.trim(), phone: purchaser.phone.trim() },
       attendees: attendees.map((a) => ({ name: a.name.trim() })),
       tickets: slots.map((s) => ({ activityId: s.activityId, attendeeIndex: attendees.findIndex((a) => a.key === assign[s.key]) })),
+      newsletter,
     };
     // The same payload always reuses the same key, so a double tap or retry can never create two orders.
     const hash = JSON.stringify(payload);
@@ -159,6 +161,10 @@ export default function CheckoutPage() {
                 <input id="pemail" type="email" inputMode="email" className={`input ${show("pemail") ? "input-error" : ""}`} autoComplete="email" placeholder="you@example.com" value={purchaser.email} onChange={(e) => setPurchaser({ ...purchaser, email: e.target.value })} {...bad("pemail")} />
                 {show("pemail") && <p className="error-text">{errors.pemail}</p>}
               </div>
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-lilac/60 px-4 py-3 text-sm sm:col-span-2">
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-plum" checked={newsletter} onChange={(e) => setNewsletter(e.target.checked)} />
+                <span>Send me updates about future Pleasant Art World events. <span className="text-muted">Optional. You can unsubscribe at any time.</span></span>
+              </label>
             </div>
           </section>
 

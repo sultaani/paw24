@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MapPin, Mail, MessageCircle } from "lucide-react";
 import { formatEventDate, formatTimeRange, whatsappLink } from "@/lib/format";
 import type { EventRow, Settings } from "@/lib/settings";
+import { NewsletterForm } from "./newsletter-form";
 
 export function Footer({ ev, settings }: { ev: EventRow | null; settings: Settings }) {
   const brand = settings.brand_name || "Pleasant Art World";
@@ -16,6 +17,11 @@ export function Footer({ ev, settings }: { ev: EventRow | null; settings: Settin
             </p>
           )}
           {settings.footer_text && <p className="mt-3 text-sm text-[#bfb3c4]">{settings.footer_text}</p>}
+          <div className="relative mt-6 max-w-sm">
+            <p className="font-semibold text-white">Hear about our next event</p>
+            <p className="mb-3 mt-1 text-sm text-[#bfb3c4]">Join the list. We email only when there is something to tell you.</p>
+            <NewsletterForm />
+          </div>
         </div>
         <div className="space-y-3 text-sm">
           <p className="font-semibold text-white">Find us</p>

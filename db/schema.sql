@@ -215,3 +215,52 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   hits integer NOT NULL DEFAULT 1,
   PRIMARY KEY (key, window_start)
 );
+
+-- ---------------------------------------------------------------- newsletter
+CREATE TABLE IF NOT EXISTS subscribers (
+  id serial PRIMARY KEY,
+  email text NOT NULL,
+  name text NOT NULL DEFAULT '',
+  whatsapp text NOT NULL DEFAULT '',
+  instagram text NOT NULL DEFAULT '',
+  source text NOT NULL DEFAULT 'website',            -- website, checkout, import, admin
+  tags text[] NOT NULL DEFAULT '{}',
+  status text NOT NULL DEFAULT 'subscribed' CHECK (status IN ('subscribed','unsubscribed')),
+  consent_note text NOT NULL DEFAULT '',
+  subscribed_at timestamptz NOT NULL DEFAULT now(),
+  unsubscribed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS subscribers_email_uq ON subscribers (lower(email));
+CREATE INDEX IF NOT EXISTS subscribers_status_idx ON subscribers (status);
+
+CREATE TABLE IF NOT EXISTS newsletters (
+  id serial PRIMARY KEY,
+  subject text NOT NULL DEFAULT '',
+  preheader text NOT NULL DEFAULT '',
+  body text NOT NULL DEFAULT '',
+  image_url text NOT NULL DEFAULT '',
+  button_label text NOT NULL DEFAULT '',
+  button_url text NOT NULL DEFAULT '',
+  audience text NOT NULL DEFAULT 'all',              -- all, or tag:<name>
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sending','sent')),
+  created_by integer REFERENCES admin_users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  started_at timestamptz,
+  finished_at timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS newsletter_recipients (
+  id serial PRIMARY KEY,
+  newsletter_id integer NOT NULL REFERENCES newsletters(id) ON DELETE CASCADE,
+  subscriber_id integer REFERENCES subscribers(id) ON DELETE SET NULL,
+  email text NOT NULL,
+  name text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','sending','sent','failed','skipped')),
+  error text NOT NULL DEFAULT '',
+  claimed_at timestamptz,
+  sent_at timestamptz,
+  UNIQUE (newsletter_id, subscriber_id)
+);
+CREATE INDEX IF NOT EXISTS newsletter_recipients_queue_idx ON newsletter_recipients (newsletter_id, status);

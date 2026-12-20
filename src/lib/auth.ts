@@ -20,6 +20,7 @@ export const PERMISSIONS = {
   "scanner.use": "Use the scanner and check in guests",
   "users.manage": "Manage admin users",
   "audit.view": "View the audit log",
+  "newsletter.manage": "Manage subscribers and send newsletters",
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 

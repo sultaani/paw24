@@ -45,3 +45,11 @@ Deploy, then open `/admin`.
 ## Notes
 - Scanning needs an internet connection (no offline mode).
 - Run `npm run assets:embed` only if you replace `assets/logo.png` or fonts.
+
+## Newsletter
+After deploying, run `npm run db:migrate` once against Neon (safe to repeat) to create the newsletter tables.
+- **Admin > Subscribers:** import a CSV (preview first, invalid emails and "No" answers skipped, unsubscribed people never re-added), add people, export.
+- **Admin > Newsletters:** write, preview, send a test, then send to everyone or one list. Sending runs in small batches while the page is open; it can be paused and continued.
+- **Sign-up points:** website footer, and an unticked box at checkout. Only people who tick it join the list.
+- Every email has a personal unsubscribe link. Gmail allows about 500 emails a day, counting ticket emails.
+- Give staff the "Manage subscribers and send newsletters" permission under Admin users. Super admins have it already.
