@@ -75,24 +75,28 @@ export default async function SubscribersPage({ searchParams }: { searchParams: 
         <button className="btn btn-dark">Filter</button>
       </form>
 
-      <div className="overflow-x-auto rounded-3xl border border-line bg-white">
-        <table className="w-full min-w-[760px]">
-          <thead><tr className="border-b border-line bg-lilac/50"><th className={th}>Name</th><th className={th}>Email</th><th className={th}>WhatsApp</th><th className={th}>Lists</th><th className={th}>Source</th><th className={th}>Status</th><th className={th}></th></tr></thead>
-          <tbody>
-            {rows.length === 0 && <tr><td colSpan={7} className="px-4 py-12 text-center text-muted">{total === 0 && !term && !status && !tag ? "No subscribers yet. Import a CSV or share the sign-up form in the website footer." : "No subscribers match these filters."}</td></tr>}
+      <div className="rounded-3xl border border-line bg-white">
+        <table className="block w-full md:table">
+          <thead className="hidden md:table-header-group"><tr className="border-b border-line bg-lilac/50"><th className={th}>Contact</th><th className={th}>Lists</th><th className={th}>Status</th><th className={th}></th></tr></thead>
+          <tbody className="block md:table-row-group">
+            {rows.length === 0 && <tr className="block md:table-row"><td colSpan={4} className="block px-4 py-12 text-center text-muted md:table-cell">{total === 0 && !term && !status && !tag ? "No subscribers yet. Import a CSV or share the sign-up form in the website footer." : "No subscribers match these filters."}</td></tr>}
             {rows.map((s) => (
-              <tr key={s.id} className="border-b border-line/60 last:border-0">
-                <td className={`${td} font-semibold`}>{s.name || "–"}{s.instagram && <div className="text-xs font-normal text-muted">{s.instagram}</div>}</td>
-                <td className={`${td} break-all`}>{s.email}<div className="text-xs text-muted">Joined {formatDateTime(s.subscribed_at)}</div></td>
-                <td className={td}>{s.whatsapp || "–"}</td>
-                <td className={td}>{s.tags.length ? s.tags.map((t) => <span key={t} className="badge badge-neutral mr-1">{t}</span>) : "–"}</td>
-                <td className={td}>{s.source}</td>
-                <td className={td}><span className={`badge ${s.status === "subscribed" ? "badge-active" : "badge-cancelled"}`}>{s.status}</span></td>
-                <td className={`${td} space-y-1 text-right`}>
-                  {s.status === "subscribed"
-                    ? <ActionButton action={toggleSubscriptionAction} fields={{ id: s.id, subscribe: "false" }} label="Unsubscribe" confirm={`Unsubscribe ${s.email}? They will not get any more newsletters.`} />
-                    : <ActionButton action={toggleSubscriptionAction} fields={{ id: s.id, subscribe: "true" }} label="Resubscribe" confirm="Only do this if the person asked you to put them back on the list." />}
-                  <ActionButton action={deleteSubscriberAction} fields={{ id: s.id }} label="Delete" confirm={`Delete ${s.email} permanently? If they unsubscribed, this also erases that record.`} />
+              <tr key={s.id} className="block border-b border-line/60 px-1 py-3 last:border-0 md:table-row md:px-0 md:py-0">
+                <td className={`${td} block min-w-0 md:table-cell md:w-[42%]`}>
+                  <p className="font-semibold">{s.name || "No name"}</p>
+                  <p className="[overflow-wrap:anywhere]">{s.email}</p>
+                  {(s.whatsapp || s.instagram) && <p className="text-muted [overflow-wrap:anywhere]">{[s.whatsapp, s.instagram].filter(Boolean).join(" · ")}</p>}
+                  <p className="mt-0.5 text-xs text-muted">Joined {formatDateTime(s.subscribed_at)} · {s.source}</p>
+                </td>
+                <td className={`${td} block max-md:!py-1 md:table-cell`}>{s.tags.length ? s.tags.map((t) => <span key={t} className="badge badge-neutral mb-1 mr-1">{t}</span>) : <span className="text-muted">No list</span>}</td>
+                <td className={`${td} block max-md:!py-1 md:table-cell`}><span className={`badge ${s.status === "subscribed" ? "badge-active" : "badge-cancelled"}`}>{s.status}</span></td>
+                <td className={`${td} block max-md:!py-2 md:table-cell`}>
+                  <div className="flex flex-wrap gap-2 md:justify-end">
+                    {s.status === "subscribed"
+                      ? <ActionButton action={toggleSubscriptionAction} fields={{ id: s.id, subscribe: "false" }} label="Unsubscribe" confirm={`Unsubscribe ${s.email}? They will not get any more newsletters.`} />
+                      : <ActionButton action={toggleSubscriptionAction} fields={{ id: s.id, subscribe: "true" }} label="Resubscribe" confirm="Only do this if the person asked you to put them back on the list." />}
+                    <ActionButton action={deleteSubscriberAction} fields={{ id: s.id }} label="Delete" confirm={`Delete ${s.email} permanently? If they unsubscribed, this also erases that record.`} />
+                  </div>
                 </td>
               </tr>
             ))}

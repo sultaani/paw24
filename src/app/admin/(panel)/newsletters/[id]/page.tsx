@@ -82,7 +82,7 @@ export default async function NewsletterPage({ params }: { params: Promise<{ id:
               <tbody>
                 {rows.map((r: any, i: number) => (
                   <tr key={i} className="border-b border-line/60 last:border-0">
-                    <td className={`${td} break-all`}>{r.name && <span className="font-semibold">{r.name} · </span>}{r.email}</td>
+                    <td className={`${td} [overflow-wrap:anywhere]`}>{r.name && <span className="font-semibold">{r.name} · </span>}{r.email}</td>
                     <td className={td}><span className={`badge ${r.status === "sent" ? "badge-active" : r.status === "failed" ? "badge-cancelled" : "badge-neutral"}`}>{r.status}</span>{r.error && <div className="mt-1 max-w-xs text-xs text-burgundy">{r.error}</div>}</td>
                   </tr>
                 ))}
