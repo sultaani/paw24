@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1c0b24"/><stop offset=".5" stop-color="#561a66"/><stop offset="1" stop-color="#a832a8"/></linearGradient>
+<linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ff9be0"/></linearGradient>
+<linearGradient id="f2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3f6"/><stop offset="1" stop-color="#c04fd0"/></linearGradient>
+<linearGradient id="f3" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c6ff"/><stop offset="1" stop-color="#7a2a9a"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#b)"/>
+<g fill="#fff" opacity=".75"><circle cx="220" cy="180" r="3"/><circle cx="420" cy="720" r="4"/><circle cx="1380" cy="140" r="3"/><circle cx="1500" cy="620" r="4"/><circle cx="140" cy="520" r="2"/><circle cx="980" cy="90" r="3"/><circle cx="620" cy="130" r="2"/><circle cx="1230" cy="820" r="3"/></g>
+<g transform="translate(900 460)">
+<polygon points="0,-300 190,-150 120,140 -120,140 -190,-150" fill="url(#f1)"/>
+<polygon points="0,-300 190,-150 0,-60" fill="url(#f2)"/><polygon points="0,-300 -190,-150 0,-60" fill="#ffd6f3"/>
+<polygon points="190,-150 120,140 0,-60" fill="url(#f3)"/><polygon points="-190,-150 -120,140 0,-60" fill="#d58ae6"/>
+<polygon points="-120,140 120,140 0,-60" fill="#8b2fa6"/>
+<g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"><polygon points="0,-300 190,-150 120,140 -120,140 -190,-150"/><path d="M-190 -150 L190 -150 M0 -60 L190 -150 M0 -60 L-190 -150 M0 -60 L120 140 M0 -60 L-120 140"/></g></g>
+<g transform="translate(420 300) scale(.55)"><polygon points="0,-300 190,-150 120,140 -120,140 -190,-150" fill="url(#f2)"/><polygon points="0,-300 190,-150 0,-60" fill="#fff"/><polygon points="-120,140 120,140 0,-60" fill="#a832a8"/></g>
+<g transform="translate(1340 640) scale(.4)"><polygon points="0,-300 190,-150 120,140 -120,140 -190,-150" fill="url(#f1)"/><polygon points="190,-150 120,140 0,-60" fill="#c04fd0"/></g>
+<g fill="#fff"><path d="M1180 170 l12 36 36 12 -36 12 -12 36 -12 -36 -36 -12 36 -12z"/><path d="M560 560 l9 27 27 9 -27 9 -9 27 -9 -27 -27 -9 27 -9z" fill="#ffd6f3"/><path d="M1450 380 l8 24 24 8 -24 8 -8 24 -8 -24 -24 -8 24 -8z"/></g>
+</svg>
