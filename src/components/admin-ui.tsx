@@ -27,7 +27,13 @@ export function ActionForm({
         const fd = new FormData(e.currentTarget);
         setRes(null);
         start(async () => {
-          const r = await action(fd);
+          let r: R;
+          try {
+            r = await action(fd);
+          } catch {
+            // Dropped connection: show a message instead of replacing the page with an error screen.
+            r = { ok: false, error: "No connection. Nothing was saved. Check your signal and press the button again." };
+          }
           setRes(r);
           onDone?.(r);
           if (r?.ok) { if (resetOnSuccess) ref.current?.reset(); router.refresh(); }
@@ -138,7 +144,7 @@ export function AdminNav({ items, user, footer, children }: { items: NavItem[]; 
     </nav>
   );
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="admin-ui min-h-screen lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
       <aside className="hidden border-r border-line bg-white p-4 lg:block">
         <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col">
           <p className="px-3 pb-4 font-display text-xl font-semibold text-deep">Pleasant Art World</p>

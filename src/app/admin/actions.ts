@@ -73,7 +73,7 @@ export async function logoutAction() {
   const u = await getUser();
   if (u) await audit(actor(u), "logout", "admin_user", u.id);
   await destroySession();
-  redirect("/admin/login");
+  redirect("/admin/login?out=1");
 }
 
 export async function forgotPasswordAction(fd: FormData): Promise<R> {

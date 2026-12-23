@@ -3,10 +3,11 @@ import { can, requirePage, ROLES } from "@/lib/auth";
 import { AdminNav, type NavItem } from "@/components/admin-ui";
 import { logoutAction } from "../actions";
 import Link from "next/link";
+import { OfflineBanner, SwRegister } from "@/components/offline-bits";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-export const metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false, follow: false } };
+export const metadata = { title: { default: "Admin", template: "%s | Admin" }, robots: { index: false, follow: false }, manifest: "/admin.webmanifest", appleWebApp: { capable: true, title: "PAW Admin", statusBarStyle: "default" as const } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePage();
@@ -38,6 +39,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </>
       }
     >
+      <SwRegister />
+      <OfflineBanner />
       {children}
     </AdminNav>
   );

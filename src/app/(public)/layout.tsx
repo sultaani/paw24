@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+// The decorative heading font is only needed on the public site, so the admin panel never downloads it.
+import "@fontsource-variable/fraunces/full.css";
 import { CartProvider } from "@/components/cart";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";

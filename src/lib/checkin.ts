@@ -47,19 +47,32 @@ export async function searchTickets(term: string): Promise<TicketInfo[]> {
 }
 
 /** Atomic single-use check-in. The row lock guarantees two scanners can never both succeed. */
-export async function checkInTicket(ticketId: number, staffId: number): Promise<{ ok: boolean; state: ScanState; ticket: TicketInfo }> {
+export async function checkInTicket(
+  ticketId: number, staffId: number, opts?: { at?: string; note?: string }
+): Promise<{ ok: boolean; state: ScanState; ticket: TicketInfo; duplicate?: boolean }> {
+  // Offline scans carry the time they happened on the phone. Accept it only if it is plausible.
+  let at: Date | null = null;
+  if (opts?.at) {
+    const d = new Date(opts.at);
+    const now = Date.now();
+    if (!isNaN(d.getTime()) && d.getTime() <= now + 60_000 && d.getTime() >= now - 72 * 3600_000) at = d;
+  }
   return tx(async (c) => {
-    const locked = await qc<{ id: number }>(c, "SELECT id FROM tickets WHERE id=$1 FOR UPDATE", [ticketId]);
+    const locked = await qc<{ id: number; checked_in_by: number | null }>(c, "SELECT id, checked_in_by FROM tickets WHERE id=$1 FOR UPDATE", [ticketId]);
     if (!locked[0]) throw new AppError("Ticket not found.", 404);
     const before = (await qc<TicketInfo>(c, `${SELECT} WHERE t.id=$1`, [ticketId]))[0];
     const state = stateOf(before);
+    // The same phone re-sending a scan whose reply was lost must not look like a double entry.
+    if (state === "checked_in" && at && locked[0].checked_in_by === staffId && before.checked_in_at && Math.abs(new Date(before.checked_in_at).getTime() - at.getTime()) < 2000) {
+      return { ok: true, state: "checked_in" as ScanState, ticket: before, duplicate: true };
+    }
     if (state !== "valid") {
       const result = state === "checked_in" ? "already_used" : state === "revoked" ? "revoked" : "not_active";
       await qc(c, "INSERT INTO checkins (ticket_id, staff_id, result) VALUES ($1,$2,$3)", [ticketId, staffId, result]);
       return { ok: false, state, ticket: before };
     }
-    await qc(c, "UPDATE tickets SET status='checked_in', checked_in_at=now(), checked_in_by=$2, updated_at=now() WHERE id=$1", [ticketId, staffId]);
-    await qc(c, "INSERT INTO checkins (ticket_id, staff_id, result) VALUES ($1,$2,'success')", [ticketId, staffId]);
+    await qc(c, "UPDATE tickets SET status='checked_in', checked_in_at=COALESCE($3::timestamptz, now()), checked_in_by=$2, updated_at=now() WHERE id=$1", [ticketId, staffId, at]);
+    await qc(c, "INSERT INTO checkins (ticket_id, staff_id, result, note) VALUES ($1,$2,'success',$3)", [ticketId, staffId, opts?.note ?? ""]);
     const after = (await qc<TicketInfo>(c, `${SELECT} WHERE t.id=$1`, [ticketId]))[0];
     return { ok: true, state: "checked_in" as ScanState, ticket: after };
   });
